@@ -19,11 +19,12 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 "DotGothic16","M PLUS 1p","Hiragino Sans","Noto Sans JP",monospace;overflow:hidden;overscroll-behavior:none;word-break:auto-phrase}
-#app{height:100%;max-width:1240px;margin:0 auto;padding:22px 16px 14px;display:grid;gap:10px;grid-template:"head" auto "stage" minmax(0,1fr) "talk" auto "tools" auto/minmax(0,1fr)}
+#app{height:100%;max-width:1440px;margin:0 auto;padding:22px 16px 14px;display:grid;gap:10px;grid-template:"head" auto "stage" minmax(0,1fr) "tools" auto/minmax(0,1fr)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:12px;background:repeating-linear-gradient(90deg,#fff 0 24px,#c4202f 24px 48px);border-bottom:4px solid var(--gold)}
-header{grid-area:head;display:flex;align-items:center;gap:8px 28px;color:var(--on)}
-h1{font-weight:400;font-size:clamp(28px,4.4vw,40px);line-height:1.1;margin:0;white-space:nowrap}
-#rec{display:flex;align-items:baseline;gap:22px;margin:0 0 0 auto;white-space:nowrap}#rec div{display:flex;align-items:baseline;gap:8px}
+header{grid-area:head;flex-wrap:wrap;display:flex;align-items:center;gap:8px 28px;color:var(--on)}
+h1{display:flex;align-items:center;gap:12px;font-weight:400;font-size:clamp(28px,4.4vw,40px);line-height:1.1;margin:0;white-space:nowrap}
+h1 svg{width:48px;height:42px;flex:none}
+#rec{display:flex;align-items:baseline;gap:22px;margin:0 0 0 auto;flex:none;white-space:nowrap}#rec div{display:flex;align-items:baseline;gap:8px}
 #rec dt,#rec dd{margin:0}#rec dd{font-size:24px;line-height:1.2}#rec #n{font-size:48px;line-height:1;color:var(--gold);min-width:1em;text-align:right}
 /* pixel corners: a 4px border with the corner square taken out */
 button,.go,.box{border:4px solid var(--line);clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
@@ -35,8 +36,14 @@ button:disabled{background:var(--deep);color:#fff;opacity:.55;cursor:default;bor
 #stage{grid-area:stage;position:relative;background:var(--board);border-color:var(--gold)}
 #board{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 #board.cutting,.cutting .pc{cursor:crosshair}
-#talk{grid-area:talk;background:var(--board);display:flex;align-items:center;gap:14px;padding:6px 14px;height:68px}
-#talk svg{width:48px;height:42px;flex:none}#talk p{margin:0;flex:1;line-height:1.4}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#win{display:flex;align-items:center;gap:14px;min-height:56px;color:var(--on);font-size:22px;white-space:nowrap}
+#win svg{width:40px;height:35px;flex:none}#result{font-size:16px;margin-left:auto}
+@media(min-width:701px) and (max-width:1040px){
+  header{gap:6px 12px}h1{font-size:clamp(22px,3.3vw,34px);gap:6px}h1 svg{width:32px;height:28px}
+  #rec{gap:12px}#rec #n{font-size:30px}#rec dd{font-size:20px}#help{padding:4px 8px}
+  #win{gap:6px;font-size:18px}footer button{padding:4px 9px}
+}
 footer{grid-area:tools;display:flex;gap:10px}
 #cut{min-width:210px;min-height:56px}
 #cut[aria-pressed=true]{background:#3a1519;color:#fff}
@@ -81,41 +88,40 @@ dialog p{margin:0}
 #note{min-height:1.5em;color:var(--soft)}
 .bit{position:fixed;width:10px;height:10px;pointer-events:none;z-index:9}
 @media(max-width:700px){
-  #app{padding:22px 0 10px;gap:8px}header{flex-wrap:wrap;padding:0 14px}h1{flex:1;font-size:min(28px,(100vw - 158px)/9.6)}
-  #rec{order:3;width:100%;margin:0;justify-content:space-between;align-items:baseline}#rec #n{font-size:32px}#rec dd{font-size:20px}#help{min-height:44px}
+  #app{padding:22px 0 10px;gap:8px}header{gap:2px 6px;padding:0 14px}h1{flex:1;gap:8px;font-size:min(28px,(100vw - 194px)/9.4)}h1 svg{width:32px;height:28px}
+  #rec{order:3;width:100%;margin:0;justify-content:space-between;align-items:baseline}#rec #n{font-size:32px}#rec dd{font-size:20px}#help{min-height:44px;padding:4px 10px}
   #stage{border-left-width:0;border-right-width:0;clip-path:none}
-  #talk{margin:0 12px;padding:4px 10px;gap:10px;height:86px}
+  #win{grid-column:1/-1;gap:6px;font-size:clamp(15px,4.6vw,20px)}#win svg{width:32px;height:28px}#result{padding:4px 10px}
   footer{margin:0 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#cut{grid-column:1/-1}#undo{margin:0}footer button{padding:4px 6px}
   #fcut{justify-self:stretch}dialog .box{padding:14px 16px 16px}
 }
 @media(max-width:700px) and (max-height:740px){
-  #app{padding:20px 0 8px;gap:6px}header{gap:0 12px}#rec #n{font-size:26px}#rec dd{font-size:18px}
-  #talk{height:60px;padding:2px 10px}#talk svg{width:40px;height:35px}#talk p{font-size:15px;line-height:1.3}#talk:has(#result:not([hidden])) svg{display:none}#result{min-height:44px}
+  #app{padding:20px 0 8px;gap:6px}header{gap:0 6px}#rec #n{font-size:26px}#rec dd{font-size:18px}
+  #win{min-height:46px}#result{min-height:46px}
   footer{gap:6px}#cut{min-height:46px}footer button{min-height:44px}
 }
 @media(max-height:520px) and (min-width:560px){
-  #app{padding:20px 12px 8px;gap:8px 12px;grid-template:"stage head" auto "stage talk" minmax(0,1fr) "stage tools" auto/minmax(0,1fr) 264px}
-  #stage{border-width:4px}header{flex-wrap:wrap;padding:0;gap:4px}h1{font-size:18px;flex:1}#help{min-height:44px;padding:2px 4px;font-size:14px}
+  #app{padding:20px 12px 8px;gap:8px 12px;grid-template:"stage head" auto "stage ." minmax(0,1fr) "stage tools" auto/minmax(0,1fr) 264px}
+  #stage{border-width:4px}header{flex-wrap:wrap;padding:0;gap:4px}h1{font-size:16px;flex:1;gap:5px}h1 svg{width:24px;height:21px}#help{min-height:44px;padding:2px 4px;font-size:14px}
   #rec{order:3;width:100%;margin:0;justify-content:space-between;gap:8px}#rec #n{font-size:24px}#rec dd{font-size:18px}#rec dt{font-size:14px}#rec div{gap:4px}
-  #talk{margin:0;padding:4px 8px;gap:8px;height:auto;overflow:hidden}#talk svg{display:none}#talk p{font-size:15px;line-height:1.35}#talk:has(#result:not([hidden])) p{display:none}#result{width:100%}
+  #win{grid-column:1/-1;min-height:44px;gap:4px;font-size:15px}#win svg{width:24px;height:21px}#result{font-size:14px;min-height:44px;padding:4px}
   footer{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}#cut{grid-column:1/-1;min-width:0;min-height:44px}#undo{margin:0}#reset{grid-column:1/-1}footer button{padding:4px;min-height:44px}
   #howto{width:min(760px,calc(100% - 24px))}#howto>.box{display:grid;grid-template:"film title" auto "film text" 1fr "film go" auto/minmax(0,1.5fr) minmax(0,1fr);gap:0 18px}#mini{grid-area:film;margin:0;gap:6px}#go{grid-area:go}#mini .line{height:48px}#fcut{min-height:44px;justify-self:start}
 }
-@media(max-width:370px) and (max-height:740px),(max-height:335px) and (min-width:560px){#talk p{font-size:14px;line-height:1.25}}
-@media(max-width:340px){#talk svg{display:none}}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <h1>2027 つめこみパズル</h1>
+    <h1><svg class="sheep" viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true"></svg>2027 つめこみパズル</h1>
     <dl id="rec"><div><dt>ピース</dt><dd id="n">4</dd></div><div><dt>自己ベスト</dt><dd id="best">なし</dd></div></dl>
     <button id="help" type="button">あそびかた</button>
   </header>
   <div id="stage" class="box"><svg id="board" aria-label="盤面"></svg></div>
-  <div id="talk" class="box"><svg class="sheep" viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true"></svg><p id="say" role="status"></p><button id="result" class="main" type="button" hidden>結果をシェア</button></div>
+  <span id="say" role="status"></span>
   <footer>
+    <div id="win" hidden><svg class="sheep" viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true"></svg><span id="score"></span><button id="result" class="main" type="button">結果をシェア</button></div>
     <button id="cut" class="main" type="button" aria-pressed="false"><svg class="snip" viewBox="0 0 10 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"></svg><span>はさみで切る</span></button>
     <button id="undo" type="button">もどす</button><button id="redo" type="button">やりなおす</button><button id="reset" type="button">はじめから</button>
   </footer>
@@ -207,11 +213,13 @@ const css=t=>`translate(${t.x}px,${-t.y}px) rotate(${-90*t.k}deg)`;
 const dots=(list,w,color,p)=>el('path',{d:list.map(q=>`M${q[0]} ${-q[1]}h0`).join(''),fill:'none',style:'stroke:'+color,'stroke-width':w,'stroke-linecap':'round'},p);
 const rim=()=>FRAME.map((a,i)=>{const b=FRAME[(i+1)%4],S=L.S;return[[a[0]+S[0],a[1]+S[1]],[b[0]+S[0],b[1]+S[1]]]});
 const inFrame=p=>{const x=p[0]-L.S[0],y=p[1]-L.S[1],a=x-3*y,b=3*x+y;return a<1e-5&&a>-20-1e-5&&b>-1e-5&&b<20+1e-5};
-function layout(){const w=svg.clientWidth||800,h=svg.clientHeight||500,wide=Math.min(w/26,h/10),tall=Math.min(w/16,h/16),flat=wide>=tall,u=Math.max(wide,tall),W=w/u,H=h/u;
-  const S=flat?[19,-2]:[6,-9],box=flat?[0,25,-2,6]:[0,15,-9,5],x0=(box[0]+box[1]-W)/2,y0=(box[2]+box[3]-H)/2;
-  // pieces that sit by the square move with it when the screen turns, in the history too
-  if(L&&L.flat!==flat){const c=[L.S[0]+2,L.S[1]+4],dx=S[0]-L.S[0],dy=S[1]-L.S[1];for(const list of[ps,...past,...future])for(const p of list){const m=put(mid(p.R),p);if(Math.hypot(m[0]-c[0],m[1]-c[1])<5.2){p.x+=dx;p.y+=dy}}}
-  if(L&&L.flat!==flat)line=null;L={u,W,H,x0,y0,S,flat,all:{u,W,H,x0,y0}};land();
+function layout(){const w=svg.clientWidth||800,h=svg.clientHeight||500,wide=Math.min(w/28,h/12),tall=Math.min(w/16,h/17),flat=wide>=tall,u=Math.max(wide,tall),W=w/u,H=h/u;
+  // Leave two cells beyond the square for moving and turning pieces.
+  const gap=flat?0:Math.max(0,Math.min(3,Math.floor((H-17)*.55)));
+  const S=flat?[19,-2]:[6,-9-gap],x0=((flat?26:15)-W)/2,y0=((flat?4:-5-gap)-H)/2;
+  // pieces that sit by the square move with it when the board resizes, in the history too
+  if(L&&!near(L.S,S)){line=null;const c=[L.S[0]+2,L.S[1]+4],dx=S[0]-L.S[0],dy=S[1]-L.S[1];for(const list of[ps,...past,...future])for(const p of list){const m=put(mid(p.R),p);if(Math.hypot(m[0]-c[0],m[1]-c[1])<5.2){p.x+=dx;p.y+=dy}}}
+  L={u,W,H,x0,y0,S,flat,all:{u,W,H,x0,y0}};land();
   if(!hold)ps.forEach(keep);paper.replaceChildren();
   HOME.forEach(R=>el('polygon',{points:pts(R),class:'home'},paper));
   const fr=pts(rim().map(e=>e[0]));el('polygon',{points:fr,class:'frame'},paper);
@@ -243,11 +251,14 @@ function draw(){if(tool!=='cut')focus=null;view();
   over.replaceChildren();if(!hold?.moved)for(const p of ps)for(const[a,b]of rim())for(const t of chords(back(a,p),back(b,p),p.R)){const[c,d]=t.map(t=>[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);for(const k of['over case','over'])el('line',{class:k,x1:c[0],y1:-c[1],x2:d[0],y2:-d[1]},over)}
   if(tool==='cut')drawCut();
   // numbers and state
-  $('n').textContent=ps.length;$('undo').disabled=!past.length;$('redo').disabled=!future.length;
+  $('n').textContent=line?.hit?`${ps.length}→${ps.length+line.hit.rings.length-1}`:ps.length;
+  $('undo').disabled=!past.length;$('redo').disabled=!future.length;
   svg.classList.toggle('cutting',tool==='cut');$('cut').setAttribute('aria-pressed',tool==='cut');$('cut').lastElementChild.textContent=tool==='cut'?'はさみを置く':'はさみで切る';
   const ok=!hold&&!line&&!bad&&ps.every(p=>p.R.every(v=>inFrame(put(v,p))));
   if(ok&&!solved){solved=true;finish()}else if(!ok&&!hold)solved=false;
-  $('result').hidden=!ok;talk();if(!hold&&!line)save()}
+  $('win').hidden=!ok;$('cut').hidden=ok;
+  if(ok)$('score').textContent=`${ps.length}ピースで完成！`;
+  talk();if(!hold&&!line)save()}
 function drawCut(){
   if(tight()&&!focus){for(const c of['maybe case','maybe'])ps.forEach(p=>el('polygon',{class:c,fill:'none',points:pts(p.R.map(v=>put(v,p)))},marks));return}
   const a5=active();dots(a5,10,'#3a1519',marks);dots(a5,6,'#fff',marks);
@@ -262,7 +273,7 @@ function drawCut(){
     const c=el('clipPath',{id:'eye'},lens);el('circle',{cx,cy:-cy,r},c);const g=el('g',{'clip-path':'url(#eye)'},lens);el('rect',{x:cx-r,y:-cy-r,width:2*r,height:2*r,style:'fill:var(--board)'},g);
     el('use',{href:'#world',transform:`translate(${cx} ${-cy}) scale(2.2) translate(${-b[0]} ${b[1]})`},g);el('circle',{cx,cy:-cy,r,fill:'none',stroke:'#f7bf3a','stroke-width':5},lens)}}
 
-// ---------- the sheep's line: always says what can be done now ----------
+// ---------- screen reader announcements ----------
 function talk(){const n=ps.length;$('say').textContent=
   line?.hit?`${line.pid==null?'クリックすると':'はなすと'}切れて、${n}→${n+line.hit.rings.length-1}ピース。${line.pid==null?'':'点に戻すと、やめる。'}`
   :line&&!line.free?'黄色い線を選ぶと、そこで切れるよ。'
@@ -437,7 +448,7 @@ function save(){store.set('2027free.now',JSON.stringify(pack()))}
 const sound=s=>{try{return Array.isArray(s.ps)&&s.S?.length===2&&s.ps.every(p=>HOME[p.d]&&p.R.length>2&&p.R.flat().every(Number.isFinite)&&[p.k,p.x,p.y].every(Number.isInteger))&&HOME.every((R,d)=>Math.abs(s.ps.filter(p=>p.d===d).reduce((a,p)=>a+area(p.R),0)-area(R))<1e-4)}catch{return false}};
 function start(s){if(!sound(s)){try{s=JSON.parse(store.get('2027free.now'))}catch{s=null}}
   ps=fresh();if(sound(s)){ps=s.ps.map(p=>({...p,sh:p.sh||0,id:next++,tri:null}));L={S:s.S,flat:s.flat}}
-  $('best').textContent=best??'なし';solved=true;layout();solved=!$('result').hidden;talk();const ro=new ResizeObserver(()=>{if(svg.clientWidth)layout()});ro.observe(svg);if(!store.get('2027free.seen'))howto()}
+  $('best').textContent=best??'なし';solved=true;layout();solved=!$('win').hidden;talk();const ro=new ResizeObserver(()=>{if(svg.clientWidth)layout()});ro.observe(svg);if(!store.get('2027free.seen'))howto()}
 window.claude?.hot?.snapshot?.(pack);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
