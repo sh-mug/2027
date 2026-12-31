@@ -210,7 +210,21 @@ const defs=el('defs',{},svg);{const h=el('pattern',{id:'hatch',width:.3,height:.
 const world=el('g',{id:'world'},svg),paper=el('g',{class:'none'},world),under=el('g',{class:'none'},world),layer=el('g',{},world),over=el('g',{class:'none'},world),marks=el('g',{class:'none'},world),lens=el('g',{class:'none'},svg),nodes=new Map();
 const pts=R=>R.map(p=>`${+p[0].toFixed(5)},${+(-p[1]).toFixed(5)}`).join(' ');
 const css=t=>`translate(${t.x}px,${-t.y}px) rotate(${-90*t.k}deg)`;
-const dots=(list,w,color,p)=>el('path',{d:list.map(q=>`M${q[0]} ${-q[1]}h0`).join(''),fill:'none',style:'stroke:'+color,'stroke-width':w,'stroke-linecap':'round'},p);
+// Filled circles avoid oversized round caps on zero-length strokes in Safari.
+const lensScale=2.2;
+function dots(list,w,color,p){
+  const root=p.ownerSVGElement,path=el('path',{fill:color,class:'dots'},p);
+  const circles=u=>{
+    const r=w/(2*u),arc=`a${r} ${r} 0 1 0 `;
+    return list.map(([x,y])=>`M${x-r} ${-y}${arc}${2*r} 0${arc}${-2*r} 0Z`).join('')
+  };
+  if(root!==svg){path.resizeDots=u=>path.setAttribute('d',circles(u));path.resizeDots(root.getScreenCTM().a);return}
+  // The magnifier reuses the board. Give its copy smaller circles so they stay the same size on screen.
+  const small=el('path',{fill:color,style:'display:var(--lens-dots,none)'},p);
+  path.style.display='var(--board-dots,inline)';
+  path.resizeDots=u=>{path.setAttribute('d',circles(u));small.setAttribute('d',circles(u*lensScale))};
+  path.resizeDots(L.u)
+}
 const rim=()=>FRAME.map((a,i)=>{const b=FRAME[(i+1)%4],S=L.S;return[[a[0]+S[0],a[1]+S[1]],[b[0]+S[0],b[1]+S[1]]]});
 const inFrame=p=>{const x=p[0]-L.S[0],y=p[1]-L.S[1],a=x-3*y,b=3*x+y;return a<1e-5&&a>-20-1e-5&&b>-1e-5&&b<20+1e-5};
 function layout(){const w=svg.clientWidth||800,h=svg.clientHeight||500,wide=Math.min(w/28,h/12),tall=Math.min(w/16,h/17),flat=wide>=tall,u=Math.max(wide,tall),W=w/u,H=h/u;
@@ -228,7 +242,8 @@ function layout(){const w=svg.clientWidth||800,h=svg.clientHeight||500,wide=Math
 function keep(p){const m=put(mid(p.R),p),c=(v,a,b)=>v<a?Math.ceil(a-v):v>b?-Math.ceil(v-b):0,V=L.all;p.x+=c(m[0],V.x0+.4,V.x0+V.W-.4);p.y+=c(m[1],V.y0+.4,V.y0+V.H-.4)}
 // dots closer together than a fingertip: fingers first tap a piece, and it is shown large enough to cut
 const tight=()=>touching&&L.all.u<34;
-function land(v=[L.x0,-(L.y0+L.H),L.W,L.H]){cancelAnimationFrame(fly);shown=v;svg.setAttribute('viewBox',v.join(' '))}
+function land(v=[L.x0,-(L.y0+L.H),L.W,L.H]){cancelAnimationFrame(fly);const scaled=shown?.[2]!==v[2];shown=v;svg.setAttribute('viewBox',v.join(' '));
+  if(scaled)svg.querySelectorAll('.dots').forEach(path=>path.resizeDots(L.all.W*L.all.u/v[2]))}
 function view(){const V=L.all,p=focus&&ps.find(p=>p.id===focus);let v=V;if(p){const q=box(p.R.map(r=>put(r,p))),w=V.W*V.u,h=V.H*V.u,u=Math.min(64,w/(q[1]-q[0]+2),h/(q[3]-q[2]+2)),W=w/u,H=h/u;v={u,W,H,x0:(q[0]+q[1]-W)/2,y0:(q[2]+q[3]-H)/2}}
   if(['u','x0','y0'].every(k=>Math.abs(v[k]-L[k])<1e-9))return;Object.assign(L,v);if(still.matches)return land();
   const a=shown,b=[L.x0,-(L.y0+L.H),L.W,L.H],t0=performance.now(),k=()=>{const t=Math.min(1,(performance.now()-t0)/220),e=1-(1-t)**3;land(a.map((z,i)=>z+(b[i]-z)*e));if(t<1)fly=requestAnimationFrame(k)};k()}
@@ -271,7 +286,7 @@ function drawCut(){
   // magnifier for fingers
   if(line?.touch&&!focus&&line.pid!=null&&!(line.free&&!line.hit)){const r=58/L.u,h=line.hit?.ch.at(-1),b=h?line.hit.at((h[0]+h[1])/2):line.a,f=line.f;let cx=Math.min(L.x0+L.W-r,Math.max(L.x0+r,f[0])),cy=f[1]+r+44/L.u;if(cy+r>L.y0+L.H){cy=L.y0+L.H-r;cx=f[0]+(f[0]>L.x0+L.W/2?-1:1)*(r+44/L.u)}
     const c=el('clipPath',{id:'eye'},lens);el('circle',{cx,cy:-cy,r},c);const g=el('g',{'clip-path':'url(#eye)'},lens);el('rect',{x:cx-r,y:-cy-r,width:2*r,height:2*r,style:'fill:var(--board)'},g);
-    el('use',{href:'#world',transform:`translate(${cx} ${-cy}) scale(2.2) translate(${-b[0]} ${b[1]})`},g);el('circle',{cx,cy:-cy,r,fill:'none',stroke:'#f7bf3a','stroke-width':5},lens)}}
+    el('use',{href:'#world',style:'--board-dots:none;--lens-dots:inline',transform:`translate(${cx} ${-cy}) scale(${lensScale}) translate(${-b[0]} ${b[1]})`},g);el('circle',{cx,cy:-cy,r,fill:'none',stroke:'#f7bf3a','stroke-width':5},lens)}}
 
 // ---------- screen reader announcements ----------
 function talk(){const n=ps.length;$('say').textContent=
@@ -379,7 +394,7 @@ async function film(){const run=++reel,f=$('film'),hand=$('hand'),btn=$('fcut'),
   let here=[0,0];const put2=q=>{here=q;hand.style.transform=`translate(${q[0]}px,${q[1]}px)`};
   const tween=(ms,step)=>new Promise(r=>{if(calm){step(1);setTimeout(r,ms*.6);return}const t0=performance.now(),k=()=>{if(!on())return r();const t=Math.min(1,(performance.now()-t0)/ms);step(t<.5?2*t*t:1-(2-2*t)**2/2);t<1?requestAnimationFrame(k):r()};k()});
   const go=(to,ms=550)=>{const a=here;return tween(ms,t=>put2([a[0]+(to[0]-a[0])*t,a[1]+(to[1]-a[1])*t]))};
-  const wideV=[-.7,-4.7,11.4,5.4],nearV=[-1.95,-3.4,7.9,3.74];let seen=wideV;const look=(v,ms)=>{const a=seen;seen=v;return tween(ms,t=>f.setAttribute('viewBox',a.map((z,i)=>z+(v[i]-z)*t).join(' ')))};f.setAttribute('viewBox',wideV.join(' '));
+  const wideV=[-.7,-4.7,11.4,5.4],nearV=[-1.95,-3.4,7.9,3.74];let seen=wideV;const look=(v,ms)=>{const a=seen;seen=v;return tween(ms,t=>{f.setAttribute('viewBox',a.map((z,i)=>z+(v[i]-z)*t).join(' '));const u=f.getScreenCTM().a;f.querySelectorAll('.dots').forEach(path=>path.resizeDots(u))})};f.setAttribute('viewBox',wideV.join(' '));
   while(on()){const near2=tight();f.replaceChildren();scissors(false);press(false);hand.style.opacity=1;
     const ground=el('g',{class:'none'},f),grid=[];for(let x=0;x<11;x++)for(let y=0;y<5;y++)grid.push([x,y]);
     el('polygon',{points:pts([[7,0],[10,1],[9,4],[6,3]]),class:'frame'},ground);dots(grid,4,'var(--dot)',ground);
